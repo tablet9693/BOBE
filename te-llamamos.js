@@ -6,7 +6,7 @@
   var CORREO = "e12438b70aa916fd975dc5d51831f5c2"; // alias de FormSubmit para info@bobeconstrucciones.es (no se ve el correo en el código)
   var WHATSAPP = "34616331574";
   var TXT = {
-    es: { titulo: "Te llamamos nosotros", intro: "Déjanos tu nombre y tu teléfono y te llamamos hoy para darte precio. Sin compromiso.",
+    es: { titulo: "Te llamamos nosotros", p1: "Paso 1 de 2 · ¿Qué necesitas?", p2: "Paso 2 de 2 · ¿Dónde te llamamos?", cambiar: "Cambiar", intro: "Déjanos tu nombre y tu teléfono y te llamamos hoy para darte precio. Sin compromiso.",
       nombre: "Nombre", tel: "Teléfono", pueblo: "Pueblo o ciudad de la obra", pPueblo: "Ej.: Orihuela", ePueblo: "Escribe el pueblo donde es la obra.", que: "¿Qué necesitas?", cuando: "¿Cuándo te viene mejor?",
       ops: ["Insonorizar una pared", "Tabique o dividir una habitación", "Falso techo", "Trasdosado o pared fría", "Otro trabajo"],
       horas: ["Cuando sea", "Por la mañana", "Por la tarde"],
@@ -15,7 +15,7 @@
       eNombre: "Escribe tu nombre.", eTel: "Escribe un teléfono de al menos 9 cifras.", ePriv: "Marca la casilla para que podamos llamarte.",
       fallo: "No se ha podido enviar. Mándanoslo por WhatsApp con un clic:", waBtn: "Enviar por WhatsApp", cerrar: "Cerrar",
       waMsg: function (d) { return "Hola, prefiero que me llaméis. Soy " + d.nombre + ", mi teléfono es " + d.telefono + ". La obra es en " + d.pueblo + ". Me interesa: " + d.que + " (" + d.cuando.toLowerCase() + ")."; } },
-    en: { titulo: "We'll call you", intro: "Leave your name and phone number and we'll call you today with a price. No commitment.",
+    en: { titulo: "We'll call you", p1: "Step 1 of 2 · What do you need?", p2: "Step 2 of 2 · Where do we call you?", cambiar: "Change", intro: "Leave your name and phone number and we'll call you today with a price. No commitment.",
       nombre: "Name", tel: "Phone", pueblo: "Town where the job is", pPueblo: "E.g. Torrevieja", ePueblo: "Please enter the town where the job is.", que: "What do you need?", cuando: "Best time to call",
       ops: ["Soundproof a wall", "Partition / split a room", "False ceiling", "Wall lining / cold wall", "Other job"],
       horas: ["Any time", "Morning", "Afternoon"],
@@ -24,7 +24,7 @@
       eNombre: "Please enter your name.", eTel: "Please enter a phone number with at least 9 digits.", ePriv: "Please tick the box so we can call you.",
       fallo: "It couldn't be sent. Send it on WhatsApp with one tap:", waBtn: "Send on WhatsApp", cerrar: "Close",
       waMsg: function (d) { return "Hello, I'd prefer you to call me. I'm " + d.nombre + ", my phone is " + d.telefono + ". The job is in " + d.pueblo + ". I'm interested in: " + d.que + " (" + d.cuando.toLowerCase() + ")."; } },
-    de: { titulo: "Wir rufen Sie an", intro: "Hinterlassen Sie Namen und Telefonnummer, wir rufen Sie heute mit einem Preis an. Unverbindlich.",
+    de: { titulo: "Wir rufen Sie an", p1: "Schritt 1 von 2 · Was brauchen Sie?", p2: "Schritt 2 von 2 · Wo erreichen wir Sie?", cambiar: "Ändern", intro: "Hinterlassen Sie Namen und Telefonnummer, wir rufen Sie heute mit einem Preis an. Unverbindlich.",
       nombre: "Name", tel: "Telefon", pueblo: "Ort der Baustelle", pPueblo: "z. B. Torrevieja", ePueblo: "Bitte geben Sie den Ort der Baustelle ein.", que: "Was brauchen Sie?", cuando: "Wann passt es Ihnen?",
       ops: ["Wand schalldämmen", "Trennwand / Raum teilen", "Abgehängte Decke", "Vorsatzschale / kalte Wand", "Andere Arbeit"],
       horas: ["Egal wann", "Vormittags", "Nachmittags"],
@@ -60,6 +60,20 @@
     if (/wa\.me\/|api\.whatsapp\.com/.test(h)) ads("whatsapp", "contacto_whatsapp");
     else if (/^tel:/.test(h)) ads("llamada", "contacto_llamada");
   }, true);
+  // WhatsApp: si el mensaje no pide fotos, se añade «La obra es en: … Os mando unas fotos» para que escriban con datos.
+  function prepararWhatsApp() {
+    if (lang() !== "es") return;
+    var enPueblo = /^\/(reformas-)?pladur-/.test(location.pathname);
+    document.querySelectorAll('a[href*="wa.me/' + WHATSAPP + '"]').forEach(function (a) {
+      try {
+        var h = a.getAttribute("href"), m = h.match(/[?&]text=([^&]*)/);
+        var t = m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "Hola, quiero precio para un trabajo de pladur.";
+        if (!/foto|dosier|plano/i.test(t)) t = t.replace(/\s+$/, "") + (enPueblo ? " Os mando unas fotos:" : " La obra es en: \nOs mando unas fotos:");
+        a.setAttribute("href", "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t));
+      } catch (e) {}
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", prepararWhatsApp); else prepararWhatsApp();
   var pagina = function () { return location.pathname.replace(/\/$/, "") || "/"; };
 
   var css = document.createElement("style");
@@ -84,7 +98,12 @@
     ".ll-enviar:disabled{opacity:.6}.ll-err{margin:0;background:#FDE2E2;color:#9B1C1C;border-radius:12px;padding:10px 14px;font-weight:700}" +
     ".ll-ok{margin:0;background:#DCF3E3;color:#17733F;border-radius:12px;padding:12px 14px;font-weight:700}" +
     ".ll-wa{display:inline-flex;margin-top:10px;min-height:46px;align-items:center;padding:0 18px;border-radius:999px;background:var(--wa,#1E8E4E);color:#fff;font-weight:700;text-decoration:none}" +
-    ".ll-f[hidden],.ll-fin[hidden],.ll-err[hidden]{display:none}.ll-trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}";
+    ".ll-paso{margin:0;font-weight:800;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--wa,#1E8E4E)}" +
+    ".ll-ops{display:grid;gap:10px}.ll-ops button{font:600 1rem/1.2 inherit;font-family:inherit;text-align:left;padding:14px 16px;border:2px solid var(--line,#E2E6EA);border-radius:12px;background:#fff;color:inherit;cursor:pointer;display:flex;justify-content:space-between;gap:10px}" +
+    ".ll-ops button::after{content:\"→\";color:var(--wa,#1E8E4E);font-weight:800}.ll-ops button:hover,.ll-ops button:focus-visible{border-color:var(--wa,#1E8E4E);outline:none;background:#F1F8F3}" +
+    ".ll-elegido{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#F1F8F3;border-radius:12px;padding:10px 14px;font-weight:700}" +
+    ".ll-elegido button{background:none;border:0;color:var(--wa,#1E8E4E);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}" +
+    ".ll-p1,.ll-p2{display:grid;gap:12px}.ll-p1[hidden],.ll-p2[hidden],.ll-f[hidden],.ll-fin[hidden],.ll-err[hidden]{display:none}.ll-trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}";
   document.head.appendChild(css);
 
   var fondo, form, desde = "";
@@ -98,15 +117,17 @@
       '<div class="ll-caja"><button type="button" class="ll-x" aria-label="' + t.cerrar + '">×</button>' +
       '<h2 id="ll-titulo">' + t.titulo + "</h2><p>" + t.intro + "</p>" +
       '<form class="ll-f" novalidate>' +
+      '<div class="ll-p1"><p class="ll-paso">' + t.p1 + '</p><div class="ll-ops">' + t.ops.map(function (o, i) { return '<button type="button" data-i="' + i + '">' + o + "</button>"; }).join("") + "</div></div>" +
+      '<div class="ll-p2" hidden><p class="ll-paso">' + t.p2 + '</p><div class="ll-elegido"><span></span><button type="button">' + t.cambiar + "</button></div>" +
       '<label>' + t.nombre + '<input name="nombre" autocomplete="name" required></label>' +
       '<label>' + t.tel + '<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required></label>' +
       '<label>' + t.pueblo + '<input name="pueblo" autocomplete="address-level2" placeholder="' + t.pPueblo + '" required></label>' +
-      '<label>' + t.que + '<select name="que">' + opciones(t.ops) + "</select></label>" +
+      '<select name="que" hidden aria-hidden="true" tabindex="-1">' + opciones(t.ops) + "</select>" +
       '<label>' + t.cuando + '<select name="cuando">' + opciones(t.horas) + "</select></label>" +
       '<div class="ll-trampa" aria-hidden="true"><label>No rellenar<input name="_honey" tabindex="-1" autocomplete="off"></label></div>' +
       '<label class="ll-check"><input type="checkbox" name="privacidad"><span>' + t.priv + "</span></label>" +
       '<p class="ll-err" hidden></p>' +
-      '<button type="submit" class="ll-enviar">' + t.enviar + "</button></form>" +
+      '<button type="submit" class="ll-enviar">' + t.enviar + "</button></div></form>" +
       '<div class="ll-fin" hidden></div></div>';
     document.body.appendChild(fondo);
     form = fondo.querySelector("form");
@@ -114,13 +135,27 @@
     fondo.addEventListener("click", function (e) { if (e.target === fondo) cerrar(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !fondo.hidden) cerrar(); });
     form.addEventListener("submit", enviar);
+    fondo.querySelectorAll(".ll-ops button").forEach(function (b) {
+      b.addEventListener("click", function () { form.elements.que.selectedIndex = +b.dataset.i; paso(2); });
+    });
+    fondo.querySelector(".ll-elegido button").addEventListener("click", function () { paso(1); });
+  }
+  function paso(n) {
+    var p1 = fondo.querySelector(".ll-p1"), p2 = fondo.querySelector(".ll-p2");
+    p1.hidden = n !== 1; p2.hidden = n !== 2;
+    if (n === 2) {
+      fondo.querySelector(".ll-elegido span").textContent = form.elements.que.value;
+      setTimeout(function () { form.elements.nombre.focus(); }, 50);
+    } else { setTimeout(function () { var b = p1.querySelector("button"); if (b) b.focus(); }, 50); }
   }
   function abrir(sitio, servicio) {
     if (!fondo) construir();
     desde = sitio || "";
-    if (servicio) { var s = form.elements.que; for (var i = 0; i < s.options.length; i++) if (s.options[i].text.toLowerCase().indexOf(servicio) > -1) s.selectedIndex = i; }
+    var elegido = false;
+    if (servicio) { var s = form.elements.que; for (var i = 0; i < s.options.length; i++) if (s.options[i].text.toLowerCase().indexOf(servicio) > -1) { s.selectedIndex = i; elegido = true; } }
+    form.hidden = false; fondo.querySelector(".ll-fin").hidden = true; error("");
     fondo.hidden = false;
-    setTimeout(function () { form.elements.nombre.focus(); }, 50);
+    paso(elegido ? 2 : 1);
     contar("llamame-abrir/" + desde + pagina(), "Te llamamos · abrir · " + desde);
   }
   function cerrar() { fondo.hidden = true; }
