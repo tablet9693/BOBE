@@ -34,6 +34,11 @@
       fallo: "Das Senden hat nicht geklappt. Schicken Sie es mit einem Tipp per WhatsApp:", waBtn: "Per WhatsApp senden", cerrar: "Schließen",
       waMsg: function (d) { return "Hallo, bitte rufen Sie mich an. Ich bin " + d.nombre + ", meine Nummer ist " + d.telefono + ". Es geht um: " + d.que + " (" + d.cuando.toLowerCase() + ")."; } }
   };
+  // Copia cada contacto en la hoja «Seguimiento clientes BOBE» (Google Apps Script). No bloquea el envío por correo.
+  var HOJA = "https://script.google.com/macros/s/AKfycbyTigTmE-wH5C5MKXoIMNX2CN9etIPhO4oWreJqJ3Zuo2Nbz_IS7Z5wyc_eUWUwDAfn/exec", HOJA_K = "bobe_8NJBB0w1v6iGhOcw";
+  window.bobeHoja = function (d) {
+    try { d.k = HOJA_K; fetch(HOJA, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d), keepalive: true }); } catch (e) {}
+  };
   var lang = function () { var l = (document.documentElement.lang || "es").slice(0, 2); return TXT[l] ? l : "es"; };
   var contar = function (ruta, titulo) {
     try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: ruta, title: titulo, event: true }); } catch (e) {}
@@ -129,6 +134,7 @@
     if (!f.privacidad.checked) { error(t.ePriv); return; }
     error("");
     var b = form.querySelector(".ll-enviar"); b.disabled = true; b.textContent = t.enviando;
+    window.bobeHoja({ nombre: d.nombre, telefono: d.telefono, obra: d.que, cuando: d.cuando, origen: "Web · Te llamamos", notas: "Desde " + (desde ? desde + " · " : "") + location.pathname });
     var cuerpo = { "Nombre": d.nombre, "Teléfono": d.telefono, "Qué necesita": d.que, "Cuándo llamar": d.cuando,
       "Desde": desde + " · " + location.pathname, "Idioma": lang(),
       _subject: "📞 Te llamamos: " + d.nombre + " (" + d.que + ")", _template: "table", _captcha: "false" };
