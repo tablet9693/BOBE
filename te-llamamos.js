@@ -171,7 +171,7 @@
     if (!f.privacidad.checked) { error(t.ePriv); return; }
     error("");
     var b = form.querySelector(".ll-enviar"); b.disabled = true; b.textContent = t.enviando;
-    window.bobeHoja({ nombre: d.nombre, telefono: d.telefono, pueblo: d.pueblo, zona: d.pueblo, obra: d.que, cuando: d.cuando, origen: "Web · Te llamamos", notas: "Pueblo: " + d.pueblo + " · Desde " + (desde ? desde + " · " : "") + location.pathname });
+    window.bobeHoja({ nombre: d.nombre, telefono: d.telefono, localidad: d.pueblo, obra: d.que, cuando: d.cuando, origen: "Web · Te llamamos · " + (desde ? desde + " · " : "") + location.pathname, notas: "" });
     var cuerpo = { "Nombre": d.nombre, "Teléfono": d.telefono, "Pueblo": d.pueblo, "Qué necesita": d.que, "Cuándo llamar": d.cuando,
       "Desde": desde + " · " + location.pathname, "Idioma": lang(),
       _subject: "📞 Te llamamos: " + d.nombre + " · " + d.pueblo + " (" + d.que + ")", _template: "table", _captcha: "false" };
