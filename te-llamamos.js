@@ -10,6 +10,8 @@
       nombre: "Nombre", tel: "Teléfono", pueblo: "Pueblo o ciudad de la obra", pPueblo: "Ej.: Orihuela", ePueblo: "Escribe el pueblo donde es la obra.", que: "¿Qué necesitas?", cuando: "¿Cuándo te viene mejor?",
       ops: ["Insonorizar una pared", "Tabique o dividir una habitación", "Falso techo", "Trasdosado o pared fría", "Otro trabajo"],
       horas: ["Cuando sea", "Por la mañana", "Por la tarde"],
+      plazo: "¿Para cuándo quieres la obra?", elige: "Elige una opción", ePlazo: "Dinos para cuándo quieres la obra.",
+      plazos: ["Lo antes posible", "Este mes", "En 1–3 meses", "Más adelante", "Solo estoy mirando precios"],
       priv: "Acepto que BOBE Construcciones use estos datos solo para llamarme sobre este presupuesto.",
       enviar: "Llamadme", enviando: "Enviando…", ok: "¡Recibido! Te llamamos hoy o, como muy tarde, mañana por la mañana.",
       eNombre: "Escribe tu nombre.", eTel: "Escribe un teléfono de al menos 9 cifras.", ePriv: "Marca la casilla para que podamos llamarte.",
@@ -19,6 +21,8 @@
       nombre: "Name", tel: "Phone", pueblo: "Town where the job is", pPueblo: "E.g. Torrevieja", ePueblo: "Please enter the town where the job is.", que: "What do you need?", cuando: "Best time to call",
       ops: ["Soundproof a wall", "Partition / split a room", "False ceiling", "Wall lining / cold wall", "Other job"],
       horas: ["Any time", "Morning", "Afternoon"],
+      plazo: "When do you want the work done?", elige: "Choose an option", ePlazo: "Please tell us when you want the work done.",
+      plazos: ["As soon as possible", "This month", "In 1–3 months", "Later on", "Just checking prices"],
       priv: "I agree that BOBE Construcciones uses this data only to call me about this quote.",
       enviar: "Call me", enviando: "Sending…", ok: "Got it! We'll call you today or, at the latest, tomorrow morning.",
       eNombre: "Please enter your name.", eTel: "Please enter a phone number with at least 9 digits.", ePriv: "Please tick the box so we can call you.",
@@ -28,6 +32,8 @@
       nombre: "Name", tel: "Telefon", pueblo: "Ort der Baustelle", pPueblo: "z. B. Torrevieja", ePueblo: "Bitte geben Sie den Ort der Baustelle ein.", que: "Was brauchen Sie?", cuando: "Wann passt es Ihnen?",
       ops: ["Wand schalldämmen", "Trennwand / Raum teilen", "Abgehängte Decke", "Vorsatzschale / kalte Wand", "Andere Arbeit"],
       horas: ["Egal wann", "Vormittags", "Nachmittags"],
+      plazo: "Wann soll die Arbeit gemacht werden?", elige: "Bitte wählen", ePlazo: "Bitte sagen Sie uns, wann die Arbeit gemacht werden soll.",
+      plazos: ["So bald wie möglich", "Diesen Monat", "In 1–3 Monaten", "Später", "Ich vergleiche nur Preise"],
       priv: "Ich bin einverstanden, dass BOBE Construcciones diese Daten nur verwendet, um mich zu diesem Angebot anzurufen.",
       enviar: "Rufen Sie mich an", enviando: "Wird gesendet…", ok: "Erhalten! Wir rufen Sie heute oder spätestens morgen Vormittag an.",
       eNombre: "Bitte geben Sie Ihren Namen ein.", eTel: "Bitte geben Sie eine Telefonnummer mit mindestens 9 Ziffern ein.", ePriv: "Bitte setzen Sie das Häkchen, damit wir Sie anrufen können.",
@@ -123,6 +129,7 @@
       '<label>' + t.tel + '<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required></label>' +
       '<label>' + t.pueblo + '<input name="pueblo" autocomplete="address-level2" placeholder="' + t.pPueblo + '" required></label>' +
       '<select name="que" hidden aria-hidden="true" tabindex="-1">' + opciones(t.ops) + "</select>" +
+      '<label>' + t.plazo + '<select name="plazo" required><option value="">' + t.elige + "</option>" + opciones(t.plazos) + "</select></label>" +
       '<label>' + t.cuando + '<select name="cuando">' + opciones(t.horas) + "</select></label>" +
       '<div class="ll-trampa" aria-hidden="true"><label>No rellenar<input name="_honey" tabindex="-1" autocomplete="off"></label></div>' +
       '<label class="ll-check"><input type="checkbox" name="privacidad"><span>' + t.priv + "</span></label>" +
@@ -163,16 +170,18 @@
   function enviar(ev) {
     ev.preventDefault();
     var t = TXT[lang()], f = form.elements;
-    var d = { nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), pueblo: f.pueblo.value.trim(), que: f.que.value, cuando: f.cuando.value };
+    var d = { nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), pueblo: f.pueblo.value.trim(), que: f.que.value, cuando: f.cuando.value, plazoI: f.plazo.selectedIndex - 1 };
     if (f._honey.value) return;
     if (d.nombre.length < 2) { error(t.eNombre); f.nombre.focus(); return; }
     if (d.telefono.replace(/\D/g, "").length < 9) { error(t.eTel); f.telefono.focus(); return; }
     if (d.pueblo.length < 2) { error(t.ePueblo); f.pueblo.focus(); return; }
+    if (d.plazoI < 0) { error(t.ePlazo); f.plazo.focus(); return; }
     if (!f.privacidad.checked) { error(t.ePriv); return; }
+    d.plazo = TXT.es.plazos[d.plazoI];
     error("");
     var b = form.querySelector(".ll-enviar"); b.disabled = true; b.textContent = t.enviando;
-    window.bobeHoja({ nombre: d.nombre, telefono: d.telefono, localidad: d.pueblo, obra: d.que, cuando: d.cuando, origen: "Web · Te llamamos · " + (desde ? desde + " · " : "") + location.pathname, notas: "" });
-    var cuerpo = { "Nombre": d.nombre, "Teléfono": d.telefono, "Pueblo": d.pueblo, "Qué necesita": d.que, "Cuándo llamar": d.cuando,
+    window.bobeHoja({ nombre: d.nombre, telefono: d.telefono, localidad: d.pueblo, obra: d.que, cuando: d.plazo, origen: "Web · Te llamamos · " + (desde ? desde + " · " : "") + location.pathname, notas: f.cuando.selectedIndex > 0 ? "Prefiere que le llamen " + TXT.es.horas[f.cuando.selectedIndex].toLowerCase() : "" });
+    var cuerpo = { "Nombre": d.nombre, "Teléfono": d.telefono, "Pueblo": d.pueblo, "Qué necesita": d.que, "Para cuándo": d.plazo, "Cuándo llamar": d.cuando,
       "Desde": desde + " · " + location.pathname, "Idioma": lang(),
       _subject: "📞 Te llamamos: " + d.nombre + " · " + d.pueblo + " (" + d.que + ")", _template: "table", _captcha: "false" };
     fetch("https://formsubmit.co/ajax/" + CORREO, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(cuerpo) })
