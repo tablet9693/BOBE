@@ -300,10 +300,10 @@ footer .legal .wrap{display:flex;justify-content:space-between;gap:20px;flex-wra
       <div><label for="e-nombre">Persona de contacto *</label><input id="e-nombre" name="nombre" required autocomplete="name"></div>
       <div><label for="e-tel">Teléfono *</label><input id="e-tel" name="telefono" type="tel" required autocomplete="tel"></div>
       <div><label for="e-email">Email *</label><input id="e-email" name="email" type="email" required autocomplete="email"></div>
-      <div><label for="e-tipo">Tipo de obra</label><select id="e-tipo" name="tipo"><option>Obra nueva</option><option>Reforma de vivienda</option><option>Local u oficina</option><option>Hotel o apartamentos</option><option>Nave</option><option>Otra</option></select></div>
+      <div><label for="e-tipo">Tipo de obra *</label><select id="e-tipo" name="tipo" required><option value="">Elige una opción</option><option>Obra nueva</option><option>Reforma de vivienda</option><option>Local u oficina</option><option>Hotel o apartamentos</option><option>Nave</option><option>Otra</option></select></div>
       <div><label for="e-lugar">Localidad de la obra *</label><input id="e-lugar" name="localidad" required></div>
       <div><label for="e-m2">Medición aproximada</label><input id="e-m2" name="m2" placeholder="p. ej. 250 m² de tabique"></div>
-      <div><label for="e-fecha">Inicio previsto</label><select id="e-fecha" name="inicio"><option>Lo antes posible</option><option>En 1 mes</option><option>En 1–3 meses</option><option>Más adelante</option><option>Estudiando presupuesto</option></select></div>
+      <div><label for="e-fecha">Inicio previsto *</label><select id="e-fecha" name="inicio" required><option value="">Elige una opción</option><option>Lo antes posible</option><option>En 1 mes</option><option>En 1–3 meses</option><option>Más adelante</option><option>Estudiando presupuesto</option></select></div>
       <div class="full"><label for="e-desc">Descripción de la obra *</label><textarea id="e-desc" name="descripcion" required placeholder="Partidas, sistemas, plazos… Si tienes planos o mediciones, indícalo y te pedimos que los envíes por email."></textarea></div>
     </div>
     <input class="oculto" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -402,9 +402,9 @@ footer .legal .wrap{display:flex;justify-content:space-between;gap:20px;flex-wra
       ev.preventDefault();
       var tipo = f.dataset.form, msg = f.querySelector(".f-msg"), b = f.querySelector("button");
       if (f._honey.value) return;
-      var falta = Array.prototype.find.call(f.querySelectorAll("[required]"), function(x){ return x.type === "checkbox" ? !x.checked : !x.value.trim(); });
+      var falta = Array.prototype.find.call(f.querySelectorAll("[required]"), function(x){ return x.type === "checkbox" ? !x.checked : x.value.trim().length < (+x.dataset.min || 1); });
       var tel = (f.telefono.value || "").replace(/\D/g, "");
-      if (falta || tel.length < 9){ msg.hidden = false; msg.className = "f-msg err"; msg.textContent = falta ? "Revisa los campos marcados con * y acepta la privacidad." : "Escribe un teléfono de al menos 9 cifras."; (falta || f.telefono).focus(); return; }
+      if (falta || tel.length < 9){ msg.hidden = false; msg.className = "f-msg err"; msg.textContent = falta ? "Rellena todos los campos marcados con * (en la descripción, al menos una frase) y acepta la privacidad." : "Escribe un teléfono de al menos 9 cifras."; (falta || f.telefono).focus(); return; }
       var datos = {};
       Array.prototype.forEach.call(f.elements, function(x){ if (x.name && x.name !== "_honey" && x.name !== "privacidad" && x.value.trim()) datos[x.labels && x.labels[0] ? x.labels[0].textContent.replace(" *","") : x.name] = x.value.trim(); });
       datos._subject = tipo === "empresa" ? "🏗️ Empresa: " + f.empresa.value.trim() + " · " + f.localidad.value.trim() : "📋 Presupuesto: " + f.nombre.value.trim() + " · " + f.servicio.value;

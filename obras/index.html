@@ -303,9 +303,9 @@ footer .legal .wrap{display:flex;justify-content:space-between;gap:20px;flex-wra
       ev.preventDefault();
       var tipo = f.dataset.form, msg = f.querySelector(".f-msg"), b = f.querySelector("button");
       if (f._honey.value) return;
-      var falta = Array.prototype.find.call(f.querySelectorAll("[required]"), function(x){ return x.type === "checkbox" ? !x.checked : !x.value.trim(); });
+      var falta = Array.prototype.find.call(f.querySelectorAll("[required]"), function(x){ return x.type === "checkbox" ? !x.checked : x.value.trim().length < (+x.dataset.min || 1); });
       var tel = (f.telefono.value || "").replace(/\D/g, "");
-      if (falta || tel.length < 9){ msg.hidden = false; msg.className = "f-msg err"; msg.textContent = falta ? "Revisa los campos marcados con * y acepta la privacidad." : "Escribe un teléfono de al menos 9 cifras."; (falta || f.telefono).focus(); return; }
+      if (falta || tel.length < 9){ msg.hidden = false; msg.className = "f-msg err"; msg.textContent = falta ? "Rellena todos los campos marcados con * (en la descripción, al menos una frase) y acepta la privacidad." : "Escribe un teléfono de al menos 9 cifras."; (falta || f.telefono).focus(); return; }
       var datos = {};
       Array.prototype.forEach.call(f.elements, function(x){ if (x.name && x.name !== "_honey" && x.name !== "privacidad" && x.value.trim()) datos[x.labels && x.labels[0] ? x.labels[0].textContent.replace(" *","") : x.name] = x.value.trim(); });
       datos._subject = tipo === "empresa" ? "🏗️ Empresa: " + f.empresa.value.trim() + " · " + f.localidad.value.trim() : "📋 Presupuesto: " + f.nombre.value.trim() + " · " + f.servicio.value;

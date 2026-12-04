@@ -337,10 +337,10 @@ footer .legal .wrap{display:flex;justify-content:space-between;gap:20px;flex-wra
       <div><label for="p-nombre">Name *</label><input id="p-nombre" name="nombre" required autocomplete="name"></div>
       <div><label for="p-tel">Telefon *</label><input id="p-tel" name="telefono" type="tel" required autocomplete="tel"></div>
       <div><label for="p-lugar">Ort *</label><input id="p-lugar" name="localidad" required></div>
-      <div><label for="p-serv">Was brauchen Sie?</label><select id="p-serv" name="servicio"><option>Trennwand / Raum teilen</option><option>Abgehängte Decke oder LED</option><option>Schallschutz</option><option>Vorsatzschale oder kalte Wand</option><option>Rasterdecke</option><option>Einbau nach Maß</option><option>Andere Arbeit</option></select></div>
-      <div><label for="p-m2">Ungefähre Maße</label><input id="p-m2" name="medidas" placeholder="z. B. 3,5 × 2,6 m"></div>
-      <div><label for="p-cuando">Wann?</label><select id="p-cuando" name="cuando"><option>So bald wie möglich</option><option>Diesen Monat</option><option>In 1–3 Monaten</option><option>Ich vergleiche nur Preise</option></select></div>
-      <div class="full"><label for="p-msg">Weitere Details</label><textarea id="p-msg" name="mensaje"></textarea></div>
+      <div><label for="p-serv">Was brauchen Sie? *</label><select id="p-serv" name="servicio" required><option value="">Bitte wählen</option><option>Trennwand / Raum teilen</option><option>Abgehängte Decke oder LED</option><option>Schallschutz</option><option>Vorsatzschale oder kalte Wand</option><option>Rasterdecke</option><option>Einbau nach Maß</option><option>Andere Arbeit</option></select></div>
+      <div><label for="p-m2">Ungefähre Maße *</label><input id="p-m2" name="medidas" required data-min="2" placeholder="z. B. 3,5 × 2,6 m"></div>
+      <div><label for="p-cuando">Wann? *</label><select id="p-cuando" name="cuando" required><option value="">Bitte wählen</option><option>So bald wie möglich</option><option>Diesen Monat</option><option>In 1–3 Monaten</option><option>Später</option><option>Ich vergleiche nur Preise</option></select></div>
+      <div class="full"><label for="p-msg">Weitere Details *</label><textarea id="p-msg" name="mensaje" required data-min="15" placeholder="Was gemacht werden soll und wie es jetzt aussieht"></textarea></div>
     </div>
     <input class="oculto" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="check"><input type="checkbox" name="privacidad" required><span>Ich bin einverstanden, dass BOBE Construcciones diese Daten nur zur Kontaktaufnahme zu diesem Angebot nutzt, gemäß der <a href="/privacidad/">Datenschutzerklärung</a>.</span></label>
@@ -379,9 +379,9 @@ footer .legal .wrap{display:flex;justify-content:space-between;gap:20px;flex-wra
       ev.preventDefault();
       var tipo = f.dataset.form, msg = f.querySelector(".f-msg"), b = f.querySelector("button");
       if (f._honey.value) return;
-      var falta = Array.prototype.find.call(f.querySelectorAll("[required]"), function(x){ return x.type === "checkbox" ? !x.checked : !x.value.trim(); });
+      var falta = Array.prototype.find.call(f.querySelectorAll("[required]"), function(x){ return x.type === "checkbox" ? !x.checked : x.value.trim().length < (+x.dataset.min || 1); });
       var tel = (f.telefono.value || "").replace(/\D/g, "");
-      if (falta || tel.length < 9){ msg.hidden = false; msg.className = "f-msg err"; msg.textContent = falta ? "Bitte füllen Sie die mit * markierten Felder aus und akzeptieren Sie den Datenschutz." : "Bitte geben Sie eine Telefonnummer mit mindestens 9 Ziffern ein."; (falta || f.telefono).focus(); return; }
+      if (falta || tel.length < 9){ msg.hidden = false; msg.className = "f-msg err"; msg.textContent = falta ? "Bitte füllen Sie alle mit * markierten Felder aus (bei der Beschreibung mindestens einen Satz) und akzeptieren Sie den Datenschutz." : "Bitte geben Sie eine Telefonnummer mit mindestens 9 Ziffern ein."; (falta || f.telefono).focus(); return; }
       var datos = {};
       Array.prototype.forEach.call(f.elements, function(x){ if (x.name && x.name !== "_honey" && x.name !== "privacidad" && x.value.trim()) datos[x.labels && x.labels[0] ? x.labels[0].textContent.replace(" *","") : x.name] = x.value.trim(); });
       datos._subject = tipo === "empresa" ? "🏗️ Empresa: " + f.empresa.value.trim() + " · " + f.localidad.value.trim() : "📋 Angebot (DE): " + f.nombre.value.trim() + " · " + f.servicio.value;
